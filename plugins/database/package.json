@@ -1,0 +1,47 @@
+{
+  "name": "@Himmeltala/dsh-database",
+  "version": "0.1.0",
+  "description": "MySQL 与虚谷数据库命令行工具：查询、建表、改表、表字段与 schema 查看；连接走参数、配置文件或环境变量；查询结果默认按列脱敏。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "skills",
+    "cli",
+    "tools",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.0"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "skill",
+    "database",
+    "mysql",
+    "xugu",
+    "jdbc",
+    "sql",
+    "cli"
+  ],
+  "author": {
+    "name": "Himmeltala"
+  },
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Himmeltala/dsh-plugins.git",
+    "directory": "plugins/database"
+  }
+}

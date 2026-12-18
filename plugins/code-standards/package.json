@@ -1,0 +1,42 @@
+{
+  "name": "@Himmeltala/dsh-code-standards",
+  "version": "0.1.0",
+  "description": "写代码的工程标准：以高扩展、高维护、高性能为目标，约束设计思维、分层与依赖、抽象与实现分离、设计模式选择、状态与资源生命周期、并发、性能工程、测试与重构。不绑定具体框架、语言或设计模式。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "skills",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.0"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "skill",
+    "architecture",
+    "design-patterns",
+    "code-quality"
+  ],
+  "author": {
+    "name": "Himmeltala"
+  },
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Himmeltala/dsh-plugins.git",
+    "directory": "plugins/code-standards"
+  }
+}

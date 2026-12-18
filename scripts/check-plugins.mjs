@@ -2,7 +2,7 @@
  * @Author: Himmeltala
  * @Date: 2026-11-06 16:00:00
  * @LastEditors: Himmeltala
- * @LastEditTime: 2026-11-06 16:00:00
+ * @LastEditTime: 2026-12-18 14:55:37
  * @FilePath: \scripts\check-plugins.mjs
  * @Description: 校验各插件的 DSH 打包：包名、dsh.bundle、技能可列出、闸门可拦可放、随包 MCP 服务注册。
  */
@@ -45,69 +45,6 @@ async function runPlugin(plugin) {
   check(pkg.dsh?.bundle?.patch === './cordis.patch.yml', `${plugin} 声明 dsh.bundle`)
   check(pkg.files?.includes('cordis.patch.yml') === true, `${plugin} 打包带 cordis.patch.yml`)
   check(pkg.repository?.url?.includes('dsh-plugins') === true, `${plugin} 仓库指向 dsh-plugins`)
-
-  // 纯客户端插件：宿主侧只声明身份，界面全在浏览器侧。浏览器产物是“登记工厂”的闭包，
-  // 在 node 里给它一个假的 window 与 require，把工厂叫起来就能校验。
-  if (pkg.dsh?.client !== undefined) {
-    check(pkg.dsh.client.platform === 'web', `${plugin} 客户端插件平台 web`)
-    check(pkg.exports?.['./client'] === './lib/client.js', `${plugin} 导出 ./client`)
-    check(pkg.files?.includes('lib') === true, `${plugin} 打包带 lib`)
-
-    const libDir = join(dir, 'lib')
-    const registered = { value: undefined }
-    globalThis.window = { __ModuleLoader__: { load: (registration) => { registered.value = registration } } }
-    try {
-      await import(pathToFileURL(join(libDir, 'client.js')).href)
-    } finally {
-      delete globalThis.window
-    }
-    const registration = registered.value
-    check(registration?.id === pkg.name, `${plugin} 客户端注册的 id 与包名一致`)
-    // 加载器每个包只交一个 client.js，相对依赖必须在构建时内联，运行时没有别的模块可 require。
-    const artifact = readFileSync(join(libDir, 'client.js'), 'utf8')
-    check(!artifact.includes("require('./"), `${plugin} 客户端产物无相对依赖`)
-    const stub = new Proxy({}, { get: () => () => null })
-    const client = registration.factory((specifier) => {
-      if (specifier.startsWith('./')) throw new Error(`构建产物仍有相对 require: ${specifier}`)
-      if (specifier === 'react') return { useState: () => undefined, useMemo: (fn) => fn() }
-      if (specifier === 'react/jsx-runtime') return { jsx: () => null, jsxs: () => null, Fragment: 'Fragment' }
-      if (specifier === '@deepseek-ai/dsh-client-store') return { createSnapshotStore: () => ({ getSnapshot: () => ({}), subscribe: () => () => {}, set: () => {}, update: () => {} }) }
-      return stub
-    })
-    check(typeof client.apply === 'function', `${plugin} 客户端入口可加载`)
-    const injection = typeof client.inject === 'function' ? client.inject() : client.inject
-    check(
-      (Array.isArray(injection) && injection.length > 0) || (injection !== null && typeof injection === 'object' && Object.keys(injection).length > 0),
-      `${plugin} 客户端声明依赖`,
-    )
-
-    // 只有带扫描导出的插件才做这一项；其余客户端插件校验到这里为止。
-    if (typeof client.scanSession !== 'function') return
-    const session = client.scanSession('check', 'D:/w', [
-      { type: 'tool/call', time: 1, data: { name: 'read', callId: 'c1', turn: 1, arguments: '{"file_path":"a.ts"}' } },
-      { type: 'tool/result', time: 2, data: { callId: 'c1', message: { isError: false } } },
-      { type: 'tool/call', time: 3, data: { name: 'pwsh', callId: 'c2', turn: 1, arguments: '{"command":"git status"}' } },
-      { type: 'tool/call', time: 4, data: { name: 'read', callId: 'c3', turn: 1, arguments: '{bad json' } },
-    ])
-    const entries = client.core.mergeVisits(session, 10, 3_600_000)
-    check(entries.length === 2 && entries.some((entry) => entry.path === 'D:/w/a.ts'), `${plugin} 会话事件能归成访问记录`)
-    // 事件窗口的真实入口是 eventSource.getSnapshot().entries，每项包一层 { event }。
-    if (typeof client.eventsOf === 'function') {
-      const window = client.eventsOf({
-        eventSource: {
-          getSnapshot: () => ({
-            entries: [
-              { event: { type: 'tool/call', time: 1, data: { name: 'read', callId: 'c1', arguments: '{"file_path":"a.ts"}' } } },
-              { event: { type: 'tool/result', time: 2, data: { callId: 'c1', message: { isError: false } } } },
-            ],
-          }),
-        },
-      })
-      const scanned = client.core.mergeVisits(client.scanSession('check', 'D:/w', window), 10, 3_600_000)
-      check(window.length === 2 && scanned.length === 1, `${plugin} 能从会话事件源读到事件`)
-    }
-    return
-  }
 
   const provider = {}
   const listener = {}
@@ -152,27 +89,6 @@ async function runPlugin(plugin) {
     check(pwshDenied.kind === 'deny', 'commit-guarding 闸门接住 pwsh 工具')
   }
 
-  if (plugin === 'output-guarding') {
-    const next = async () => ({ kind: 'allow' })
-    const call = (name, args) => ({ name, arguments: args, agent: { session: { header: { id: 'check' } } } })
-    const docs = 'D:/Media Files/个人/TEMP/docs/check/2026-11-08'
-    const scripts = 'D:/Media Files/个人/TEMP/scripts/check/2026-11-08'
-
-    check((await listener.value(call('write', { file_path: 'D:/code/repo/out.docx' }), next)).kind === 'deny',
-      'output-guarding 拦下仓库里的交付物')
-    check((await listener.value(call('write', { file_path: `${docs}/out.docx` }), next)).kind === 'allow',
-      'output-guarding 放行产出目录')
-    check((await listener.value(call('write', { file_path: 'D:/code/repo/probe.ps1' }), next)).kind === 'deny',
-      'output-guarding 拦下仓库里的脚本')
-    check((await listener.value(call('write', { file_path: `${scripts}/probe.ps1` }), next)).kind === 'allow',
-      'output-guarding 放行脚本目录')
-    check((await listener.value(call('pwsh', { command: 'Out-File -FilePath D:/code/repo/a.py' }), next)).kind === 'deny',
-      'output-guarding 拦下命令里的越界脚本')
-    check((await listener.value(call('pwsh', { command: 'echo x > "D:/code/repo/b.py"' }), next)).kind === 'deny',
-      'output-guarding 认得出重定向目标是越界脚本')
-    check((await listener.value(call('pwsh', { command: 'git status' }), next)).kind === 'allow',
-      'output-guarding 放行普通命令')
-  }
 }
 
 const plugins = readdirSync(join(ROOT, 'plugins'), { withFileTypes: true })

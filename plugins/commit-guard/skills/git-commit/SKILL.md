@@ -1,8 +1,6 @@
 ---
 name: git-commit
 description: 当要提交或推送 git 代码、拉取远端、解决冲突时使用。触发词：提交、提交代码、git commit、推送、push、拉最新、git pull、冲突。
-argument-hint: "[要提交的路径]"
-allowed-tools: [Bash, Read, Grep, Glob]
 ---
 
 # git 提交与推送

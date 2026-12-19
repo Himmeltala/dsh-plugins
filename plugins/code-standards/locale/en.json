@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Code standards",
+    "description": "Applies engineering standards for layering, dependencies, design patterns, maintainability, concurrency, performance and refactoring."
+  }
+}

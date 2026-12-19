@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Browser MCP",
+    "description": "Launches headless or headed Chromium and exposes navigation, interaction, capture, storage, iframe and download tools to the agent."
+  }
+}

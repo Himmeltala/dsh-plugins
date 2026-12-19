@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Comment conventions",
+    "description": "Provides comment trimming and file header rules for multiple languages, with a batch header CLI."
+  }
+}

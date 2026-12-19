@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "远程连接 MCP",
+    "description": "连接 Linux 与 Windows 主机，提供 SSH 命令、SCP 或 SMB 文件传输、端口探测、服务管理与隧道。"
+  }
+}

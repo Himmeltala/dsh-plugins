@@ -13,17 +13,17 @@
 ## 流程
 
 1. `query` / `execute` 拿到结果行。
-2. 用插件根 `cli/db_query_shot.py` 生成 HTML（JSON 指定 tab、columns、rows、mark、theme、out；theme 为 dark 或 light，默认 dark）。
+2. 用技能目录相对路径 `../../cli/db_query_shot.py` 生成 HTML（JSON 指定 tab、columns、rows、mark、theme、out；theme 为 dark 或 light，默认 dark）。
 3. 用浏览器打开 `file://...html`。
 4. 整页截图，按 `#mark` 元素位置画红框，保存 PNG。
 5. 上传/嵌入时每张图单独引用。
 
 ## 生成器
 
-`<插件根>/cli/db_query_shot.py`，参数用 `--json '<JSON>'` 或 `--args-file <文件>`，成功返回 `{"ok": true, "out": "...html"}`：
+`../../cli/db_query_shot.py`，参数用 `--json '<JSON>'` 或 `--args-file <文件>`，成功返回 `{"ok": true, "out": "...html"}`：
 
 ```bash
-python3 -I <插件根>/cli/db_query_shot.py render --json '{"tab":"demo_table @demo_db (127.0.0.1:3306)","columns":["category","status","ref_id","COUNT(*)"],"rows":[[1,1,1001,20]],"mark":0,"out":"/tmp/query.html"}'
+python3 -I ../../cli/db_query_shot.py render --json '{"tab":"demo_table @demo_db (127.0.0.1:3306)","columns":["category","status","ref_id","COUNT(*)"],"rows":[[1,1,1001,20]],"mark":0,"out":"/tmp/query.html"}'
 ```
 
 spec 示例：
@@ -38,4 +38,4 @@ spec 示例：
 }
 ```
 
-样式模板见 `<插件根>/cli/db_query_shot_template.html`，可直接改成其他字段。
+样式模板见 `../../cli/db_query_shot_template.html`，可直接改成其他字段。

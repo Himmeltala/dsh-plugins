@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Commit guard",
+    "description": "Blocks commits and pushes with invalid single-line type prefixes or a stale git or svn working copy."
+  }
+}

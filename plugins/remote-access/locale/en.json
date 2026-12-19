@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Remote access MCP",
+    "description": "Connects to Linux and Windows hosts for SSH commands, SCP or SMB transfers, port probing, services and tunnels."
+  }
+}

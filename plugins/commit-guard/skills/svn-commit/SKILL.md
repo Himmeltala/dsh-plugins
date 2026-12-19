@@ -1,8 +1,6 @@
 ---
 name: svn-commit
 description: 当要提交 svn 代码、更新工作副本、解决冲突时使用。触发词：提交、提交代码、svn commit、更新、svn update、拉最新、冲突。
-argument-hint: "[要提交的路径]"
-allowed-tools: [Bash, Read, Grep, Glob]
 ---
 
 # SVN 提交与更新

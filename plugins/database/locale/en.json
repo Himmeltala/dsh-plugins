@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Database CLI",
+    "description": "Connects to MySQL and Xugu databases to inspect schema and run queries or DDL with result masking."
+  }
+}

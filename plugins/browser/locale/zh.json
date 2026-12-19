@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "浏览器 MCP",
+    "description": "启动无头或有头 Chromium，向智能体提供导航、交互、截图、登录态、iframe 与下载等页面操作工具。"
+  }
+}

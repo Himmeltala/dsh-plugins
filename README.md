@@ -10,7 +10,7 @@ DSH 插件仓库。六个插件，覆盖规范约束、版本控制、数据工�
 | [`commit-guard`](plugins/commit-guard/README.md) | 版本控制约束：提交信息单行并带 `feat`、`fix`、`docs` 等类型前缀；提交或推送前先拉取最新、解决冲突 |
 | [`code-standards`](plugins/code-standards/README.md) | 写代码工程标准：分层与依赖、抽象与实现、设计模式、扩展性、可维护性、性能、并发与重构 |
 | [`database`](plugins/database/README.md) | MySQL 与虚谷数据库命令行工具：查询、建表、改表、表字段与 schema 查看；连接走参数、配置文件或环境变量；查询结果默认按列脱敏 |
-| [`browser`](plugins/browser/README.md) | 无头浏览器 MCP：Chromium 导航、点击、输入、下拉、翻页、等待、截图、滚动、上传与登录态注入；附淘宝搜索与详情核验 CLI |
+| [`browser`](plugins/browser/README.md) | 浏览器 MCP（无头或有头）：Chromium 导航、点击、输入、下拉、翻页、等待、截图、滚动、上传与登录态注入 |
 | [`remote-access`](plugins/remote-access/README.md) | Linux 与 Windows 远程连接 MCP：SSH 命令、后台长任务、服务与计划任务、SCP/SMB 文件传输、端口探测与 RDP 提示；密码不回显 |
 
 每个插件目录下的 `README.md` 统一按「组件、安装、使用」组织，工具细节与边界写在后半段。

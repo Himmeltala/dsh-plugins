@@ -1,19 +1,17 @@
 # browser
 
-通用浏览器插件：Chromium MCP（可选有头或无头）与站点 CLI、技能，不绑定具体系统或前端框架。MCP 服务随包携带，由 `lib/index.js` 注册给 DSH 的 mcp-manager，服务名 `chromium`，工具全名 `mcp__chromium__<工具名>`。
+通用浏览器插件：Chromium MCP（可选有头或无头）与技能，不绑定具体系统或前端框架。MCP 服务随包携带，由 `lib/index.js` 注册给 DSH 的 mcp-manager，服务名 `chromium`，工具全名 `mcp__chromium__<工具名>`。
 
 ## 组件
 
 | 组件 | 类型 | 作用 |
 |---|---|---|
 | `headless-browser` | 技能 | 导航、定位、截图、iframe、下载、弹窗、控制台、登录态与页面套路 |
-| `taobao-shopping` | 技能 | 淘宝与天猫搜索、规格尺寸与 SKU 价格核对、店铺评分与评价数 |
 | `chromium` | MCP | 导航、点击、输入、下拉、翻页、等待、截图、上传、存储、iframe、下载、弹窗、控制台与图片文字识别 |
-| `cli/site.mjs` | 命令 | 购物站点专用 CLI，淘宝适配器在其中；只读取页面数据，不调用淘宝接口，不绕过风控 |
 
 ## 安装
 
-依赖 Node.js 22 及以上（MCP 与站点 CLI 使用内置 WebSocket、fetch）与 Chromium；OCR 另需 tesseract 与中文语言包。
+依赖 Node.js 22 及以上（MCP 使用内置 WebSocket、fetch）与 Chromium；OCR 另需 tesseract 与中文语言包。
 
 ```bash
 command -v node chromium
@@ -34,7 +32,21 @@ dsh plugin --profile web add ./plugins/browser
 
 `browser_launch` 支持 `headless`：默认 `true`；传 `false` 启动有头 Chromium，需要 `DISPLAY` 或 `WAYLAND_DISPLAY`，未设置时若存在 `/tmp/.X11-unix/X0` 自动使用 `:0`。有头与无头是进程级参数，同一进程内不能混用；切换模式先 `browser_close` 传 `all: true` 再重新 launch。排查启动失败可设 `BROWSER_DEBUG=1`，把 Chromium stderr 打到 MCP 进程。
 
-工具清单、实例与并发规则、定位与操作细节，见 `skills/headless-browser/SKILL.md`；淘宝搜索与详情核验见 `skills/taobao-shopping/SKILL.md`。
+工具清单、实例与并发规则、定位与操作细节，见 `skills/headless-browser/SKILL.md`。
+
+## 工具
+
+| 类别 | 工具 |
+|---|---|
+| 实例与环境 | `browser_launch`、`browser_close`、`browser_info` |
+| 导航与页签 | `browser_navigate`、`browser_new_page`、`browser_target` |
+| 页面操作 | `browser_click`、`browser_hover`、`browser_key`、`browser_type`、`browser_select`、`browser_next_page`、`browser_scroll`、`browser_upload` |
+| 等待 | `browser_wait_for`、`browser_wait_for_response` |
+| 读取与诊断 | `browser_text`、`browser_eval`、`browser_find`、`browser_console` |
+| 截图与导出 | `browser_screenshot`、`browser_screenshot_element`、`browser_screenshot_marked`、`browser_save_image`、`browser_pdf` |
+| 登录态 | `browser_cookie`、`browser_set_storage`、`browser_save_storage`、`browser_load_storage` |
+| iframe、下载与弹窗 | `browser_frame`、`browser_downloads`、`browser_wait_download`、`browser_dialog` |
+| 图片文字识别 | `browser_ocr`、`browser_image_text` |
 
 ## MCP 内部结构
 
@@ -49,6 +61,7 @@ mcp/
   lib/
     marks.mjs               截图标注的纯计算
     ocr.mjs                 tesseract 调用
+    result.mjs              工具结果归一
   tools/
     index.mjs               能力模块装配与按实例分发
     navigation.mjs          导航、等待、按键、滚动
@@ -63,4 +76,4 @@ mcp/
     definitions/            各工具的协议 schema
 ```
 
-依赖方向：`tools → core`，工具只通过 manager 方法与实例状态交互，不直接持有进程或 WebSocket。验收测试在 `tests/`，用 `node --test tests/` 跑。
+依赖方向：`tools → core` 与 `tools → lib`，工具不直接持有进程或 WebSocket。验收测试在 `tests/`，用 `node --test tests/` 跑。

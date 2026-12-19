@@ -2,7 +2,7 @@
  * @Author: Himmeltala
  * @Date: 2026-12-18 14:16:00
  * @LastEditors: Himmeltala
- * @LastEditTime: 2026-12-18 14:16:00
+ * @LastEditTime: 2026-12-19 12:00:00
  * @FilePath: \plugins\browser\lib\index.js
  * @Description: 把插件内的技能目录注册为 DSH 技能来源，并把随包的 Chromium MCP 服务注册给 mcp-manager。
  */
@@ -78,7 +78,28 @@ function summary(skill) {
 export const name = PROVIDER
 export const inject = ['skills', 'mcpManager']
 
-export function apply(ctx) {
+function stringConfig(config, key) {
+  const value = config[key]
+  if (value === undefined) return undefined
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new Error(`browser 插件配置 ${key} 必须是非空字符串`)
+  }
+  return value
+}
+
+function portConfig(config) {
+  const value = config.browserPort
+  if (value === undefined) return undefined
+  if (!Number.isInteger(value) || value < 1 || value > 65535) {
+    throw new Error('browser 插件配置 browserPort 必须是 1 到 65535 的整数')
+  }
+  return String(value)
+}
+
+export function apply(ctx, config = {}) {
+  if (config === null || typeof config !== 'object' || Array.isArray(config)) {
+    throw new Error('browser 插件配置必须是对象')
+  }
   ctx.skills.registerProvider(() => ({
     name: PROVIDER,
     async list() {
@@ -90,11 +111,21 @@ export function apply(ctx) {
       return { ...summary(skill), content: skill.body }
     },
   }))
+  const env = {}
+  const chromiumBin = stringConfig(config, 'chromiumBin')
+  const browserProfile = stringConfig(config, 'browserProfile')
+  const browserPort = portConfig(config)
+  const tesseractBin = stringConfig(config, 'tesseractBin')
+  if (chromiumBin !== undefined) env.CHROMIUM_BIN = chromiumBin
+  if (browserProfile !== undefined) env.BROWSER_PROFILE = browserProfile
+  if (browserPort !== undefined) env.BROWSER_PORT = browserPort
+  if (tesseractBin !== undefined) env.TESSERACT_BIN = tesseractBin
   // MCP 服务路径按本文件位置解析，本地安装与 GitHub 安装都落在已安装的包目录里。
   // 注册随本插件存续：停用或卸载插件时，mcp-manager 收回服务与它的工具。
   ctx.mcpManager.register('chromium', {
     transport: 'stdio',
     command: 'node',
     args: [MCP_SERVER],
+    ...(Object.keys(env).length > 0 ? { env } : {}),
   })
 }

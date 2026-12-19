@@ -26,6 +26,28 @@ dsh plugin --profile web add ./plugins/browser
 
 仓库结构、更新方式与校验脚本见仓库根目录的 `README.md`。
 
+## 配置
+
+插件行 `config` 可显式指定浏览器与运行参数，未设置时使用环境变量或自动探测：
+
+```yaml
+- id: "@Himmeltala/dsh-browser"
+  config:
+    chromiumBin: /usr/bin/google-chrome-stable
+    browserProfile: /tmp/dsh-browser-profile
+    browserPort: 9444
+    tesseractBin: /usr/bin/tesseract
+```
+
+| 字段 | 对应变量 | 说明 |
+|---|---|---|
+| `chromiumBin` | `CHROMIUM_BIN` | 浏览器可执行文件路径 |
+| `browserProfile` | `BROWSER_PROFILE` | profile 根目录，按端口隔离为 `<根目录>-<端口>` |
+| `browserPort` | `BROWSER_PORT` | 调试端口起始值，1 到 65535 |
+| `tesseractBin` | `TESSERACT_BIN` | tesseract 可执行文件路径 |
+
+配置值会通过 mcp-manager 注册的 `env` 显式传给 MCP 子进程。
+
 ## 使用
 
 浏览器默认依次查找 `/usr/bin/chromium`、`/usr/bin/chromium-browser`、`/usr/bin/google-chrome-stable`、`/usr/bin/google-chrome`、`/opt/google/chrome/chrome`，可用 `CHROMIUM_BIN`、`BROWSER_PROFILE`、`BROWSER_PORT` 覆盖。`BROWSER_PROFILE`（默认 `/tmp/dsh-browser-profile`）是起始 profile 根目录，实际按端口隔离为 `<BROWSER_PROFILE>-<端口>`；`BROWSER_PORT`（默认 9444）是起始端口，被占用时自动顺延，多会话可并行。

@@ -2,7 +2,7 @@
  * @Author: Himmeltala
  * @Date: 2026-11-06 16:00:00
  * @LastEditors: Himmeltala
- * @LastEditTime: 2026-12-18 14:55:37
+ * @LastEditTime: 2026-12-19 10:47:00
  * @FilePath: \scripts\check-plugins.mjs
  * @Description: 校验各插件的 DSH 打包：包名、dsh.bundle、技能可列出、闸门可拦可放、随包 MCP 服务注册。
  */
@@ -76,17 +76,17 @@ async function runPlugin(plugin) {
     }
   }
 
-  if (plugin === 'commit-guarding') {
+  if (plugin === 'commit-guard') {
     const exec = (command, name = 'bash') => ({ name, arguments: { command, description: 'check' }, agent: { session: { header: { id: 'check' } } } })
     const next = async () => ({ kind: 'allow' })
-    const denied = await listener.value(exec('git commit -m "feat(login): 加个功能"'), next)
-    const allowed = await listener.value(exec('ls -la'), next)
-    check(denied.kind === 'deny', 'commit-guarding 闸门拦下带范围括号的提交')
-    check(allowed.kind === 'allow', 'commit-guarding 闸门放行普通命令')
+    const denied = await listener.value(exec('git commit -m "修正接口"'), next)
+    const allowed = await listener.value(exec('git commit -m "feat(login): 加个功能"'), next)
+    check(denied.kind === 'deny', 'commit-guard 闸门拦下缺少类型前缀的提交')
+    check(allowed.kind === 'allow', 'commit-guard 闸门放行合规提交')
 
     // DSH 在 Windows 上把 shell 工具叫 pwsh，闸门同样要接住。
-    const pwshDenied = await listener.value(exec('git commit -m "feat(login): 加个功能"', 'pwsh'), next)
-    check(pwshDenied.kind === 'deny', 'commit-guarding 闸门接住 pwsh 工具')
+    const pwshDenied = await listener.value(exec('git commit -m "修正接口"', 'pwsh'), next)
+    check(pwshDenied.kind === 'deny', 'commit-guard 闸门接住 pwsh 工具')
   }
 
 }

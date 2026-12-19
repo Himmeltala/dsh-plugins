@@ -42,7 +42,7 @@ dsh plugin --profile web add github:Himmeltala/dsh-plugins#path:/plugins/remote-
 dsh plugin --profile web add ./plugins/<插件名>
 ```
 
-技能由包内 `lib/index.js` 注册，装完即用，不需要往 `~/.dsh/skills` 拷贝。以前用软链挂技能的，切到包安装后先删掉对应软链，否则同名技能按 rank 仍然命中软链那份。
+技能由包内 `lib/index.js` 注册，装完即用。
 
 dshmarket 的列表只读 awesome-dsh-plugin 的目录，收录要向上游提 PR；本仓库不走那条路，市场里搜不到，不影响安装。
 

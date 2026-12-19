@@ -1,3 +1,10 @@
+# @Author: Himmeltala
+# @Date: 2026-11-06 16:05:17
+# @LastEditors: Himmeltala
+# @LastEditTime: 2026-12-19 11:38:19
+# @FilePath: \plugins\browser\cordis.patch.yml
+# @Description: DSH 浏览器插件挂载行
+
 # DSH 挂载行：id 与 name 都必须是安装后的包名，否则 DSH 解析不到模块。
 - insert:
     - id: "@Himmeltala/dsh-browser"

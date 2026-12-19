@@ -2,7 +2,7 @@
  * @Author: Himmeltala
  * @Date: 2026-10-29 15:08:00
  * @LastEditors: Himmeltala
- * @LastEditTime: 2026-12-19 10:45:00
+ * @LastEditTime: 2026-12-19 11:38:19
  * @FilePath: \plugins\commit-guard\lib\guard.js
  * @Description: 在 shell 调用前复跑两份提交闸门脚本。
  */
@@ -19,9 +19,8 @@ const TIMEOUT = 60_000
 // Claude Code 那边只发 Bash，不受影响。
 const SHELL_TOOLS = new Set(['bash', 'pwsh'])
 
-// 闸门脚本是 bash 写的。Windows 上 bash 一般不在 PATH，但装了 Git for Windows
-// 就自带一份，所以按「显式配置 → Git 自带 → PATH」的顺序找，找到一份能执行的为止。
-// undefined 表示还没找过，null 表示找过但没有。
+// Windows 上 bash 一般不在 PATH，按显式配置、Git for Windows、PATH 依次查找可执行文件。
+// undefined 表示尚未查找，null 表示查找过但不存在。
 let bash
 
 function works(candidate) {
@@ -33,9 +32,8 @@ function works(candidate) {
   }
 }
 
-// Git for Windows 的 bash 位置：<git>/bin/bash.exe，有的版本只带 <git>/usr/bin/bash.exe。
-// <git> 从 `git --exec-path` 的 mingw64/libexec/git-core 往上退三层得到，
-// 覆盖装在非默认目录的情况；再从常见环境变量补几处。
+// Git for Windows 的 bash 位于 <git>/bin/bash.exe 或 <git>/usr/bin/bash.exe。
+// <git> 由 git --exec-path 向上回溯，并结合常见环境变量得到。
 function gitBashCandidates() {
   const env = process.env
   const roots = []
@@ -75,9 +73,8 @@ function findBash() {
 
 function run(shell, script, payload) {
   return new Promise((done) => {
-    // 脚本默认从标准输入读 JSON，靠 jq 或 python3 解析；Windows 上这两个常常都没有，
-    // 所以同时把字段放进环境变量，由 guard-common.sh 优先取，省掉这一步解析。
-    // 标准输入照旧写一份 JSON，脚本哪天只认 JSON 也还能用。
+    // 脚本默认从标准输入读 JSON；Windows 上常缺 jq/python3，同时通过环境变量传字段。
+    // 标准输入仍写入 JSON，兼容只读 JSON 的脚本。
     const child = spawn(shell, [join(DIRECTORY, script).replace(/\\/g, '/')], {
       stdio: ['pipe', 'ignore', 'pipe'],
       env: {

@@ -3,16 +3,12 @@
 # @Author: Himmeltala
 # @Date: 2026-10-15 14:48:12
 # @LastEditors: Himmeltala
-# @LastEditTime: 2026-12-19 10:46:00
+# @LastEditTime: 2026-12-19 11:39:07
 # @FilePath: \plugins\commit-guard\scripts\guard-common.sh
 # @Description: 提交护栏共用的规则与输出函数
 
-# svn 与 git 两份闸门共用的部分：钩子输入解析、提交信息取值与校验、提示输出。
-#
-# 判据不在这里：svn 的落后与冲突读 `svn status --xml -u`，git 的落后读 `git ls-remote`，
-# 没有可复用的判定，各自留在自己的脚本里。
-#
-# 任何异常一律放行：闸门只拦确定坏的情况，自身出故障时绝不能堵住提交。
+# svn 与 git 闸门共用：钩子输入解析、提交信息取值与校验、提示输出。
+# 判据各自留在自己的脚本里；任何异常一律放行，避免堵住提交。
 
 # 输出 tool_name、cwd、command，用 NUL 分隔。bash 变量存不了 NUL，所以走 mapfile。
 parse_input() {
@@ -36,19 +32,8 @@ sys.stdout.write("%s\0%s\0%s" % (
   fi
 }
 
-# 读钩子输入，把 tool_name、cwd、command 三段写进全局数组 HOOK_FIELDS。
-# cwd 不在这里消化：svn 闸门的 resolve_target 要用它。
-#
-# 两条来路：
-#   一、标准输入喂一段 JSON，靠 python3 或 jq 解析。Claude Code 的钩子走这条。
-#   二、环境变量直传，不解析 JSON。DSH 在 Windows 上往往两者都没有，由
-#       lib/guard.js 在调用前设好这三个变量：
-#         DSH_GUARD_TOOL_NAME  工具名，缺省 Bash
-#         DSH_GUARD_CWD        工作目录
-#         DSH_GUARD_COMMAND    命令行原文
-#       这条路已经由 guard.js 按工具名筛过，所以不再校验工具名。
-#
-# 不是 shell 的提交调用、缺命令、JSON 解析失败时返回 1。
+# 读钩子输入，把 tool_name、cwd、command 写入 HOOK_FIELDS；DSH 通过 DSH_GUARD_* 环境变量直传。
+# 不是 shell 调用、缺命令或 JSON 解析失败时返回 1。
 hook_input() {
   local raw
   if [ -n "${DSH_GUARD_COMMAND:-}" ]; then
@@ -94,12 +79,10 @@ split_segments() {
   '
 }
 
-# ---------- 提交信息：一行，且带指定类型前缀 ----------
+# 提交信息：一行，且带指定类型前缀。
 
-# 按 shell 参数解析一段提交命令，输出 NUL 分隔的「类型 值」记录。
-# 类型：ready（解析成功）、msg（-m 的值）、file（-F 的值）、source（沿用已有信息）。
-# 用 shlex 解析，路径或信息正文里出现 "-m" 字样不会被误当成选项。
-# python3 不可用时输出为空，调用方据此跳过信息校验，不误拦。
+# 按 shell 参数解析提交命令，输出 NUL 分隔的「类型 值」记录。
+# python3 不可用时输出为空，跳过信息校验。
 extract_commit_args() {
   command -v python3 >/dev/null 2>&1 || return 0
   python3 - "$1" <<'PY'

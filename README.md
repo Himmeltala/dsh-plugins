@@ -15,6 +15,12 @@ DSH 插件仓库。六个插件，覆盖规范约束、版本控制、数据工�
 
 每个插件目录下的 `README.md` 统一按「组件、安装、使用」组织，工具细节与边界写在后半段。
 
+## 文档
+
+- [DSH MCP 定义](docs/dsh-mcp.md)：传输方式、服务器配置、工具命名、管理器与组合包接入
+- [DSH 插件定义](docs/dsh-plugins.md)：Cordis 插件形态、组合包清单、配置补丁、profile 分层与安装
+- [DSH 技能定义](docs/dsh-skills.md)：技能格式、本地发现、优先级、调用策略与提供方接入
+
 不另立插件的部分：会话标题使用 DSH 官方自带的「Conversation-following titles」（`dsh-experimental-session-titles-bundle`）；办公文档的日常创建、编辑、渲染、转换与公式重算使用 DSH 官方 office 技能与文档工具，PDF 按页转 Markdown 等能力不在本仓库。
 
 ## 安装
